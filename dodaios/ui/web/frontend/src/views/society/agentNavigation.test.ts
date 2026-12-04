@@ -62,11 +62,11 @@ describe("on screen", () => {
     expect(isAgentOnScreen("jarvis")).toBe(false);
   });
 
-  it("never counts another agent: its page is retired", () => {
+  it("counts another agent only while its page is active", () => {
     setAgentOnScreen({ agentId: "scout" });
     expect(isAgentOnScreen("scout")).toBe(false);
     useEventStore.getState().setActiveSection("agents");
-    expect(isAgentOnScreen("scout")).toBe(false);
+    expect(isAgentOnScreen("scout")).toBe(true);
   });
 });
 
