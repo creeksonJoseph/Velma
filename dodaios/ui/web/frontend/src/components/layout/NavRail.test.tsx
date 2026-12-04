@@ -151,6 +151,7 @@ describe("NavRail", () => {
     const ids = [...screen.getByTestId("sidebar-shortcuts").querySelectorAll("button")].map((button) => button.dataset.testid);
     expect(ids).toEqual([
       "sidebar-home",
+      "sidebar-shortcut-agents",
       "sidebar-shortcut-plugins",
       "sidebar-shortcut-dictation",
       "sidebar-shortcut-visualization",

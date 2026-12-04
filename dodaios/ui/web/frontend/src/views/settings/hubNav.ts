@@ -31,6 +31,7 @@ import {
   FactoryIcon,
   MeasureIcon,
   MicrophoneIcon,
+  AgentsIcon,
   SpeechIcon,
   TerminalIcon,
   WikiIcon,
@@ -157,6 +158,7 @@ export const HUB_GROUPS: readonly { id: string; labelKey: string; entries: reado
       { kind: "link", id: "self-improvement", labelKey: "nav.self_improvement", icon: MeasureIcon },
       { kind: "link", id: "folio", labelKey: "nav.folio", icon: FolioIcon },
       { kind: "link", id: "factory", labelKey: "nav.factory", icon: FactoryIcon },
+      { kind: "link", id: "agents", labelKey: "nav.agents", icon: AgentsIcon },
     ],
   },
   {

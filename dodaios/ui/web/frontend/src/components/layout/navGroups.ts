@@ -128,9 +128,8 @@ export const NAV_GROUPS: NavItem[][] = [
   [{ id: "chats", labelKey: "nav.chats", icon: ChatIcon }],
   // 1) Workspace — what the user builds with and reads back.
   [
-    // Named agents are no longer part of the product (2026-11-11): the
-    // assistant and the Agentic IDE are. The id stays until its page goes.
-    { id: "agents", labelKey: "nav.agents", icon: AgentsIcon, retired: true },
+    // The Agents board is the society page (SocietyView): route + roster + cards.
+    { id: "agents", labelKey: "nav.agents", icon: AgentsIcon },
     // Built for you — what the self-building loop made on its own, why, and
     // the one place to undo it or pause the loop (docs/self-build.md).
     {

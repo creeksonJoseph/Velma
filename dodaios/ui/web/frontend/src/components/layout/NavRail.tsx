@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { House, type LucideIcon } from "lucide-react";
 
-import { NodesIcon, CaptureIcon, ExtensionsIcon, FactoryIcon, FolioIcon, SpeechIcon } from "@/components/icons/sectionIcons";
+import { NodesIcon, CaptureIcon, AgentsIcon, ExtensionsIcon, FactoryIcon, FolioIcon, SpeechIcon } from "@/components/icons/sectionIcons";
 import { QuickTooltip } from "@/components/ui/tooltip";
 import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ const RailNoticeTiles = lazy(() => import("./RailNoticeTiles"));
 
 /** The pages reached most, in the maintainer's order. The assistant and the chats stand in the list beside the rail. */
 const SHORTCUTS: readonly { id: SectionId; labelKey: string; Icon: LucideIcon; also: readonly SectionId[] }[] = [
+  { id: "agents", labelKey: "nav.agents", Icon: AgentsIcon, also: [] },
   { id: "plugins", labelKey: "nav.plugins", Icon: ExtensionsIcon, also: ["skills", "mcps"] },
   { id: "dictation", labelKey: "nav.dictation", Icon: SpeechIcon, also: ["dictionary", "voice-language", "voice-api-keys"] },
   { id: "visualization", labelKey: "nav.visualization", Icon: NodesIcon, also: [] },
