@@ -11,9 +11,6 @@
 name: Ratchet baselines
 
 on:
-  schedule:
-    # Daily, 05:41 UTC. Off the hour so it does not queue behind the crowd.
-    - cron: "41 5 * * *"
   workflow_dispatch:
 
 permissions:

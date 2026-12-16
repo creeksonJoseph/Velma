@@ -15,9 +15,6 @@
 name: Contributors
 
 on:
-  schedule:
-    # Mondays, 04:17 UTC. Off the hour so it does not queue behind the crowd.
-    - cron: "17 4 * * 1"
   # The moment that actually matters: somebody's first pull request just landed
   # and they go looking for their face. Waiting up to a week for the Monday run
   # is exactly the disappointment this section exists to avoid.

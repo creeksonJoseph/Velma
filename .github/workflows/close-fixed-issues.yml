@@ -21,8 +21,6 @@ on:
     types: [closed]
   issues:
     types: [closed]
-  schedule:
-    - cron: "41 5 * * *"
   workflow_dispatch:
     inputs:
       pr:

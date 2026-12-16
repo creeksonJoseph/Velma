@@ -22,8 +22,6 @@ name: Security scans
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "41 3 * * 2" # Tuesdays, off the hour
   workflow_dispatch:
 
 permissions: {}

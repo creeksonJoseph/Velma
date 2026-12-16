@@ -9,8 +9,6 @@ name: Scorecard
 
 on:
   branch_protection_rule:
-  schedule:
-    - cron: "23 5 * * 1" # Mondays, off the hour
   push:
     branches: [main]
   workflow_dispatch:
