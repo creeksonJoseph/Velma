@@ -9,9 +9,6 @@ on:
       - .github/stargazer-map/**
   watch:
     types: [started]
-  schedule:
-    # Reconcile unstars, profile edits, and any delayed/missed star events.
-    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:

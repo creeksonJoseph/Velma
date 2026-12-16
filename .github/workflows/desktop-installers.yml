@@ -64,8 +64,6 @@ on:
       - "v*.*.*"
   # Daily probe build of main: nothing is signed or published off a tag.
   # Away from ci.yml's nightly slot so the two do not share the macOS slots.
-  schedule:
-    - cron: "43 9 * * *"
   workflow_dispatch: {}
 
 permissions:

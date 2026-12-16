@@ -73,10 +73,6 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-  schedule:
-    # A safety net only: queue merges (push), PR and merge-queue CI results
-    # (workflow_run) drive the train. Hourly catches a missed event.
-    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
