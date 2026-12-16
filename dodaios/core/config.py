@@ -15,6 +15,7 @@ import re
 import secrets
 import sys
 import threading
+import time
 import tomllib
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
@@ -3454,6 +3455,14 @@ _SECRET_REVISIONS: dict[str, int] = {}
 # Bumped by every in-process credential write or delete, whatever the slot, so
 # caches keyed on "which keys exist" need no per-path invalidation.
 _SECRET_GENERATION: int = 0
+# Throttled re-probe of the platform keyring after a wake-from-sleep lock. Once a
+# read has failed against a locked OS credential store and we degraded to the
+# 0600 file store, re-probe on subsequent reads so a now-unlocked keyring (user
+# unlocked their session) is used again instead of re-prompting for passwords
+# that only ever lived in the OS credential store.
+_KEYRING_REPROBE_LOCK = threading.Lock()
+_LAST_KEYRING_REPROBE_AT: float | None = None
+KEYRING_REPROBE_MIN_INTERVAL_SECONDS = 30.0
 # Called with the slot name after every successful write or delete; all save
 # paths go through ``set_secret`` / ``delete_secret``.
 _SECRET_CHANGE_LISTENERS: list[Any] = []
@@ -3844,6 +3853,34 @@ def _refresh_legacy_copies(key: str, value: str) -> None:
             )
 
 
+def _restore_keyring_if_unlocked() -> None:
+    """Best-effort re-probe of the platform keyring after a wake-from-sleep lock.
+
+    Throttled so a read-heavy path does not hammer the OS credential store: runs
+    at most once per KEYRING_REPROBE_MIN_INTERVAL_SECONDS per process. Safe to
+    call on every read — when the platform store is still locked it is a no-op
+    after the first probe in the window, and when it is unlocked it restores the
+    secure backend so persisted credentials are readable again without
+    re-prompting for passwords that only ever lived in the OS credential store.
+    """
+    global _LAST_KEYRING_REPROBE_AT
+    now = time.monotonic()
+    with _KEYRING_REPROBE_LOCK:
+        if (
+            _LAST_KEYRING_REPROBE_AT is not None
+            and now - _LAST_KEYRING_REPROBE_AT < KEYRING_REPROBE_MIN_INTERVAL_SECONDS
+        ):
+            return
+        _LAST_KEYRING_REPROBE_AT = now
+    try:
+        if _try_restore_platform_keyring_backend():
+            logging.getLogger(__name__).debug(
+                "OS credential store recovered after wake; platform backend restored."
+            )
+    except Exception:  # noqa: BLE001 — best-effort recovery must never break reads
+        pass
+
+
 def get_secret(key: str, env_fallback: str | None = None) -> str | None:
     """Retrieve a secret from every portable credential source.
 
@@ -3856,6 +3893,11 @@ def get_secret(key: str, env_fallback: str | None = None) -> str | None:
         env_fallback: ENV variable checked when keyring is empty (e.g. "ANTHROPIC_API_KEY").
     """
     _ensure_keyring_backend()
+    # After wake from sleep the platform keyring is locked until the user unlocks
+    # their session. If a prior read failed and we degraded to the 0600 file
+    # store, re-probe so a now-unlocked store is used again instead of
+    # re-prompting for passwords that only ever lived in the OS credential store.
+    _restore_keyring_if_unlocked()
     # Derive the ENV name from the slot (``groq_api_key`` -> ``GROQ_API_KEY``) so
     # the keyring -> ENV -> .env order holds for every slot (headless hosts).
     if env_fallback is None:
